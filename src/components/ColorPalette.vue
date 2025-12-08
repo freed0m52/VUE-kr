@@ -73,23 +73,7 @@
             </div>
           </div>
           
-          <div class="tool-group">
-            <label class="tool-label">
-              <span class="tool-icon">💾</span>
-              <span>Автосохранение</span>
-            </label>
-            <div class="toggle-switch">
-              <input 
-                type="checkbox" 
-                id="autosave" 
-                v-model="autosave"
-                class="toggle-input"
-              >
-              <label for="autosave" class="toggle-label">
-                <span class="toggle-handle"></span>
-              </label>
-            </div>
-          </div>
+          <!-- УДАЛЕНО: Автосохранение -->
         </div>
         
         <div class="tools-section">
@@ -370,7 +354,6 @@ export default {
     const showRgb = ref(false)
     const copiedColor = ref(null)
     const previewMode = ref('light')
-    const autosave = ref(true)
     const paletteName = ref('Моя палитра')
     const hoveredColor = ref(null)
     
@@ -433,17 +416,14 @@ export default {
         contrastForeground.value = newColors[1].hex
       }
       
-      if (autosave.value) {
-        saveToLocalStorage()
-      }
+      // Сохраняем автоматически
+      saveToLocalStorage()
     }
     
     // Закрепление/открепление цвета
     const togglePin = (index) => {
       currentPalette.value[index].pinned = !currentPalette.value[index].pinned
-      if (autosave.value) {
-        saveToLocalStorage()
-      }
+      saveToLocalStorage()
     }
     
     // Сохранение текущей палитры
@@ -587,8 +567,7 @@ export default {
           colorCount: colorCount.value,
           showHex: showHex.value,
           showRgb: showRgb.value,
-          paletteName: paletteName.value,
-          autosave: autosave.value
+          paletteName: paletteName.value
         }))
       } catch (err) {
         console.error('Ошибка сохранения:', err)
@@ -616,7 +595,6 @@ export default {
           showHex.value = settings.showHex !== undefined ? settings.showHex : true
           showRgb.value = settings.showRgb || false
           paletteName.value = settings.paletteName || 'Моя палитра'
-          autosave.value = settings.autosave !== undefined ? settings.autosave : true
         }
       } catch (err) {
         console.error('Ошибка загрузки:', err)
@@ -640,11 +618,9 @@ export default {
     })
     
     // Автосохранение при изменениях
-    watch([currentPalette, colorCount, showHex, showRgb, paletteName, autosave], 
+    watch([currentPalette, colorCount, showHex, showRgb, paletteName], 
       () => {
-        if (autosave.value) {
-          saveToLocalStorage()
-        }
+        saveToLocalStorage()
       },
       { deep: true }
     )
@@ -656,7 +632,6 @@ export default {
       showRgb,
       copiedColor,
       previewMode,
-      autosave,
       paletteName,
       hoveredColor,
       contrastBackground,
@@ -678,263 +653,3 @@ export default {
   }
 }
 </script>
-
-<style scoped>
-/* Новые стили для проверки контрастности */
-.contrast-checker-section {
-  padding: 2rem;
-  margin-bottom: 2rem;
-}
-
-.contrast-checker-section h3 {
-  font-size: 1.5rem;
-  color: #2d3748;
-  margin-bottom: 0.5rem;
-}
-
-.section-subtitle {
-  color: #718096;
-  margin-bottom: 2rem;
-  font-size: 1rem;
-}
-
-.contrast-controls {
-  margin-bottom: 2rem;
-}
-
-.color-selection {
-  display: grid;
-  grid-template-columns: 1fr 1fr auto;
-  gap: 2rem;
-  align-items: end;
-}
-
-.color-selector {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.color-selector label {
-  font-weight: 600;
-  color: #4a5568;
-}
-
-.color-picker-wrapper {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.color-input {
-  width: 60px;
-  height: 60px;
-  border: none;
-  border-radius: 12px;
-  cursor: pointer;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-}
-
-.color-value {
-  font-family: 'JetBrains Mono', monospace;
-  font-weight: 600;
-  color: #2d3748;
-  background: rgba(226, 232, 240, 0.5);
-  padding: 0.5rem 1rem;
-  border-radius: 12px;
-}
-
-.color-suggestions {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
-.suggestion-color {
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
-  cursor: pointer;
-  border: 2px solid white;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  transition: transform 0.2s ease;
-}
-
-.suggestion-color:hover {
-  transform: scale(1.2);
-}
-
-.swap-btn {
-  background: #edf2f7;
-  border: 2px solid #e2e8f0;
-  border-radius: 12px;
-  width: 50px;
-  height: 50px;
-  cursor: pointer;
-  font-size: 1.25rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.3s ease;
-  align-self: center;
-}
-
-.swap-btn:hover {
-  background: #e2e8f0;
-  transform: rotate(180deg);
-}
-
-.contrast-result {
-  border-radius: 16px;
-  padding: 2rem;
-  margin-bottom: 2rem;
-  min-height: 300px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
-}
-
-.result-content {
-  max-width: 800px;
-}
-
-.contrast-ratio-display {
-  text-align: center;
-  margin-bottom: 2rem;
-}
-
-.ratio-value {
-  font-size: 3rem;
-  font-weight: 800;
-  margin-bottom: 0.5rem;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-}
-
-.ratio-label {
-  font-size: 1rem;
-  opacity: 0.9;
-}
-
-.wcag-compliance {
-  margin-bottom: 2rem;
-}
-
-.compliance-level {
-  display: inline-flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 1rem 1.5rem;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.9);
-}
-
-.compliance-level.aaa {
-  border-left: 4px solid #48bb78;
-}
-
-.compliance-level.aa {
-  border-left: 4px solid #ed8936;
-}
-
-.compliance-level.aa-large {
-  border-left: 4px solid #4299e1;
-}
-
-.compliance-level.fail {
-  border-left: 4px solid #e53e3e;
-}
-
-.level-name {
-  font-weight: 600;
-}
-
-.level-status {
-  font-size: 1.25rem;
-}
-
-.contrast-preview h4 {
-  font-size: 1.75rem;
-  margin-bottom: 1rem;
-}
-
-.contrast-preview p {
-  font-size: 1.1rem;
-  line-height: 1.6;
-  margin-bottom: 1.5rem;
-  opacity: 0.9;
-}
-
-.preview-btn {
-  padding: 0.75rem 1.5rem;
-  background: rgba(255, 255, 255, 0.2);
-  border: 2px solid currentColor;
-  border-radius: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.preview-btn:hover {
-  background: rgba(255, 255, 255, 0.3);
-  transform: translateY(-2px);
-}
-
-.contrast-tips {
-  background: white;
-  border-radius: 16px;
-  padding: 1.5rem;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-}
-
-.contrast-tips h4 {
-  color: #2d3748;
-  margin-bottom: 1rem;
-}
-
-.contrast-tips ul {
-  list-style-type: none;
-  padding: 0;
-}
-
-.contrast-tips li {
-  margin-bottom: 0.75rem;
-  padding-left: 1.5rem;
-  position: relative;
-  color: #4a5568;
-  line-height: 1.5;
-}
-
-.contrast-tips li:before {
-  content: "•";
-  position: absolute;
-  left: 0;
-  color: #667eea;
-  font-size: 1.5rem;
-}
-
-/* Адаптивность */
-@media (max-width: 768px) {
-  .color-selection {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-  }
-  
-  .swap-btn {
-    align-self: flex-start;
-  }
-  
-  .ratio-value {
-    font-size: 2.5rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .color-picker-wrapper {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.5rem;
-  }
-  
-  .color-suggestions {
-    justify-content: center;
-  }
-}
-</style>
